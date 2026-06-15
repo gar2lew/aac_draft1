@@ -1,0 +1,42 @@
+import { useAAC } from "@/context/AACContext";
+import { cn } from "@/utils/cn";
+import type { GridSize } from "@/types/aac";
+
+const gridSizes: GridSize[] = [2, 3, 4, 5, 6];
+
+export const GridSizeSelector = () => {
+  const { activeProfile, dispatch } = useAAC();
+
+  if (!activeProfile) return null;
+
+  const handleChange = (size: GridSize) => {
+    dispatch({
+      type: "UPDATE_PROFILE",
+      payload: { id: activeProfile.id, updates: { preferredGridSize: size } },
+    });
+  };
+
+  return (
+    <div className="flex items-center gap-2" role="group" aria-label="Grid size selector">
+      <span className="text-sm font-medium text-slate-500">Grid:</span>
+      <div className="flex gap-1">
+        {gridSizes.map((size) => (
+          <button
+            key={size}
+            onClick={() => handleChange(size)}
+            className={cn(
+              "flex h-9 w-9 items-center justify-center rounded-lg text-sm font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500",
+              activeProfile.preferredGridSize === size
+                ? "bg-blue-600 text-white shadow-sm"
+                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+            )}
+            aria-pressed={activeProfile.preferredGridSize === size}
+            aria-label={`${size} by ${size} grid`}
+          >
+            {size}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+};
