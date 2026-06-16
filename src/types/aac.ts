@@ -6,6 +6,7 @@
 export type GridSize = 2 | 3 | 4 | 5 | 6;
 
 export type CategoryId =
+  | ""
   | "people"
   | "food"
   | "drink"

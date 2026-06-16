@@ -67,7 +67,7 @@ const initialSettings: AppSettings = {
 const initialState: AppState = {
   view: "board",
   settings: initialSettings,
-  currentCategory: "pronouns",
+  currentCategory: "",
   phrase: [],
   searchQuery: "",
   editor: { isOpen: false, mode: "create" },
@@ -99,7 +99,7 @@ const reducer = (state: AppState, action: Action): AppState => {
     case "SET_ACTIVE_PROFILE": {
       const settings = { ...state.settings, activeProfileId: action.payload };
       persistSettings(settings);
-      return { ...state, settings, currentCategory: "pronouns", phrase: [], searchQuery: "" };
+      return { ...state, settings, currentCategory: "", phrase: [], searchQuery: "" };
     }
 
     case "CREATE_PROFILE": {
