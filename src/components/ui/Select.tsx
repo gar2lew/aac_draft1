@@ -18,7 +18,15 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({ label, optio
       <select
         ref={ref}
         className={cn(
-          "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/20",
+          // Base styles with responsive sizing
+          "w-full rounded-lg border border-slate-200 bg-white text-slate-900",
+          "focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/20",
+          // Responsive padding and text
+          "px-3 py-2.5 text-base sm:rounded-xl sm:px-4 sm:py-3",
+          // Ensure touch-friendly height
+          "min-h-[44px]",
+          // iOS specific - prevent zoom on focus
+          "text-[16px] sm:text-base",
           error && "border-red-500 focus:border-red-500 focus:ring-red-500/20",
           className
         )}

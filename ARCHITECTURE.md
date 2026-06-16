@@ -14,15 +14,16 @@ SpeakBoard is a production-grade Augmentative and Alternative Communication (AAC
 4. [State Management](#state-management)
 5. [Data Layer](#data-layer)
 6. [Component Architecture](#component-architecture)
-7. [Type System](#type-system)
-8. [Speech Synthesis](#speech-synthesis)
-9. [Accessibility Implementation](#accessibility-implementation)
-10. [Performance Optimizations](#performance-optimizations)
-11. [Offline Support](#offline-support)
-12. [Security Considerations](#security-considerations)
-13. [Scalability](#scalability)
-14. [Testing Strategy](#testing-strategy)
-15. [Deployment](#deployment)
+7. [Responsive Design & Device Scaling](#responsive-design--device-scaling)
+8. [Type System](#type-system)
+9. [Speech Synthesis](#speech-synthesis)
+10. [Accessibility Implementation](#accessibility-implementation)
+11. [Performance Optimizations](#performance-optimizations)
+12. [Offline Support](#offline-support)
+13. [Security Considerations](#security-considerations)
+14. [Scalability](#scalability)
+15. [Testing Strategy](#testing-strategy)
+16. [Deployment](#deployment)
 
 ---
 
@@ -347,6 +348,169 @@ Layout
 3. **Props Down, Events Up**: Unidirectional data flow
 4. **Controlled Components**: Form state managed externally
 5. **Accessibility First**: ARIA attributes, keyboard support
+
+---
+
+## Responsive Design & Device Scaling
+
+### Overview
+
+SpeakBoard is designed as a **tablet-first** application with full support for:
+
+- iPhones (SE to Pro Max)
+- iPads (Mini, Air, Pro)
+- Android phones and tablets
+- Desktop browsers
+
+### Viewport Hook
+
+The `useViewportSize` hook provides real-time device detection:
+
+```typescript
+interface ViewportSize {
+  width: number;
+  height: number;
+  isPortrait: boolean;
+  isLandscape: boolean;
+  isMobile: boolean;       // < 640px
+  isTablet: boolean;       // 640px - 1024px
+  isDesktop: boolean;      // > 1024px
+  isSmallPhone: boolean;   // < 375px (iPhone SE, etc.)
+  deviceType: "phone" | "tablet" | "desktop";
+}
+```
+
+### Breakpoint System
+
+| Breakpoint | Width | Devices |
+|------------|-------|---------|
+| `isSmallPhone` | < 375px | iPhone SE, older devices |
+| `isMobile` | < 640px | All phones |
+| `isTablet` | 640px - 1024px | iPads, Android tablets |
+| `isDesktop` | ≥ 1024px | Desktop, large tablets |
+
+### Dynamic Viewport Height
+
+Handles mobile browser chrome (Safari address bar, etc.):
+
+```css
+/* CSS Variables */
+--vh: 1vh;  /* Standard */
+--dvh: 1dvh; /* Dynamic viewport height */
+
+/* Full height that works on iOS Safari */
+min-height: 100dvh;
+min-height: -webkit-fill-available;
+```
+
+### Safe Area Handling
+
+For notched devices (iPhone X+, etc.):
+
+```css
+/* Safe area insets */
+padding-top: env(safe-area-inset-top, 0px);
+padding-bottom: env(safe-area-inset-bottom, 0px);
+padding-left: env(safe-area-inset-left, 0px);
+padding-right: env(safe-area-inset-right, 0px);
+```
+
+### AAC Grid Scaling
+
+The AAC button grid automatically scales based on:
+
+1. **Device type** (phone/tablet/desktop)
+2. **Viewport height** (accounts for UI chrome)
+3. **User preference** (grid size setting)
+
+```typescript
+// Dynamic grid sizing
+const getGridStyles = () => {
+  if (isMobile) {
+    // On phones: maximize vertical space
+    const availableHeight = height - 280; // Header + message bar + nav
+    return { height: `${Math.max(availableHeight, 200)}px` };
+  }
+  if (isTablet) {
+    // On tablets: square aspect ratio
+    return { maxHeight: "60vh", aspectRatio: "1 / 1" };
+  }
+  // Desktop: larger area
+  return { maxHeight: "70vh", aspectRatio: "1 / 1" };
+};
+```
+
+### Button Scaling
+
+AAC buttons scale dynamically:
+
+| Grid Size | Mobile Text | Tablet/Desktop Text |
+|-----------|-------------|---------------------|
+| 6×6 | text-xs | text-sm |
+| 5×5 | text-xs | text-base |
+| 4×4 | text-sm | text-lg |
+| 3×3 | text-base | text-xl |
+| 2×2 | text-lg | text-2xl |
+
+### Touch Target Compliance
+
+All interactive elements meet WCAG 2.5.5 (44×44px minimum):
+
+```css
+.touch-target-aac {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.touch-target-lg {
+  min-width: 56px;
+  min-height: 56px;
+}
+```
+
+### Navigation Patterns
+
+| Device | Navigation |
+|--------|------------|
+| Mobile | Fixed bottom nav bar |
+| Tablet | Bottom nav + header actions |
+| Desktop | Full header navigation |
+
+### Input Handling
+
+Prevents unwanted zoom on iOS:
+
+```css
+/* Minimum 16px font prevents auto-zoom on iOS */
+input, select, textarea {
+  font-size: 16px;
+}
+
+/* Prevents double-tap zoom */
+button {
+  touch-action: manipulation;
+}
+```
+
+### Modal Behavior
+
+| Device | Modal Style |
+|--------|-------------|
+| Mobile | Full-width, slides up from bottom |
+| Tablet/Desktop | Centered, max-width constrained |
+
+### Testing Matrix
+
+| Device | Viewport | Test Priority |
+|--------|----------|---------------|
+| iPhone SE | 375×667 | Critical |
+| iPhone 14 | 390×844 | Critical |
+| iPhone 14 Pro Max | 430×932 | High |
+| iPad Mini | 768×1024 | Critical |
+| iPad Pro 11" | 834×1194 | High |
+| iPad Pro 12.9" | 1024×1366 | High |
+| Desktop 1080p | 1920×1080 | Medium |
+| Desktop 4K | 3840×2160 | Low |
 
 ---
 

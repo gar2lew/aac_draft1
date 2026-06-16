@@ -5,18 +5,48 @@
     --color-bg: #f8fafc;
     --color-text: #0f172a;
     --focus-ring: 0 0 0 4px rgba(37, 99, 235, 0.4);
+    
+    /* Dynamic viewport units for mobile browser chrome handling */
+    --vh: 1vh;
+    --dvh: 1dvh;
+    
+    /* Safe area insets for notched devices */
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
   }
 
   html {
     scroll-behavior: smooth;
+    /* Prevent iOS bounce/overscroll */
+    overscroll-behavior: none;
+    /* Use dynamic viewport height for better mobile support */
+    height: 100dvh;
+    height: -webkit-fill-available;
   }
 
   body {
-    font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto,
       "Helvetica Neue", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overscroll-behavior: none;
+    /* Full height handling for iOS Safari */
+    min-height: 100dvh;
+    min-height: -webkit-fill-available;
+    /* Prevent pull-to-refresh on mobile */
+    overscroll-behavior-y: contain;
+    /* Prevent text size adjustment on orientation change */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  #root {
+    min-height: 100dvh;
+    min-height: -webkit-fill-available;
+    display: flex;
+    flex-direction: column;
   }
 
   /* Focus visible styles for keyboard navigation */
@@ -44,22 +74,80 @@
     }
   }
 
-  /* Touch action optimisation for tablet targets */
+  /* Touch action optimisation for tablet/mobile targets */
   button,
-  [role="button"] {
+  [role="button"],
+  .touch-target {
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+    /* Prevent double-tap zoom on buttons */
+    touch-action: manipulation;
+  }
+
+  /* Disable text selection on buttons for cleaner UX */
+  button,
+  [role="button"] {
+    user-select: none;
+    -webkit-user-select: none;
   }
 }
 
 @layer utilities {
+  /* Safe area padding utilities */
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  
+  .pl-safe {
+    padding-left: env(safe-area-inset-left, 0px);
+  }
+  
+  .pr-safe {
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+  
+  .px-safe {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+  
+  .py-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* Dynamic viewport height */
+  .h-screen-dynamic {
+    height: 100vh;
+    height: 100dvh;
+  }
+  
+  .min-h-screen-dynamic {
+    min-height: 100vh;
+    min-height: 100dvh;
   }
 
   .scrollbar-thin {
     scrollbar-width: thin;
     scrollbar-color: #cbd5e1 transparent;
+  }
+  
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 3px;
   }
 
   .line-clamp-2 {
@@ -67,5 +155,91 @@
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+  
+  .line-clamp-1 {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Hide scrollbar but keep functionality */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Responsive font scaling based on viewport */
+@layer base {
+  html {
+    /* Base font size scales with viewport width */
+    font-size: clamp(14px, 2.5vw, 18px);
+  }
+  
+  /* Larger base on tablets */
+  @media (min-width: 768px) {
+    html {
+      font-size: clamp(15px, 1.5vw, 18px);
+    }
+  }
+  
+  /* Standard base on desktop */
+  @media (min-width: 1024px) {
+    html {
+      font-size: 16px;
+    }
+  }
+}
+
+/* AAC-specific responsive utilities */
+@layer utilities {
+  /* Touch target minimum size (WCAG 2.5.5 - 44x44px minimum) */
+  .touch-target-aac {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  
+  /* Larger touch targets for primary actions */
+  .touch-target-lg {
+    min-width: 56px;
+    min-height: 56px;
+  }
+
+  /* Grid cell aspect ratio handling */
+  .aspect-aac-button {
+    aspect-ratio: 1 / 1;
+  }
+}
+
+/* Device-specific optimizations */
+@supports (padding: max(0px)) {
+  .safe-area-inset {
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+}
+
+/* iPhone notch handling in landscape */
+@media screen and (orientation: landscape) {
+  .pl-safe-landscape {
+    padding-left: env(safe-area-inset-left, 0px);
+  }
+  
+  .pr-safe-landscape {
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+}
+
+/* Ensure proper rendering on high-DPI displays */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  * {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 }

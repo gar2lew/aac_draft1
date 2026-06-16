@@ -27,8 +27,16 @@ export const Slider = ({ label, min, max, step, value, onChange, formatValue }: 
         value={value}
         onChange={(e) => onChange(parseFloat(e.target.value))}
         className={cn(
-          "h-3 w-full cursor-pointer appearance-none rounded-full bg-slate-200 accent-blue-600 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/40"
+          // Increased height for better touch targeting
+          "h-4 w-full cursor-pointer appearance-none rounded-full bg-slate-200 accent-blue-600",
+          "focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/40",
+          // Make the track taller on touch devices
+          "touch-action-manipulation"
         )}
+        style={{
+          // Webkit slider thumb sizing
+          WebkitAppearance: "none",
+        }}
       />
     </div>
   );

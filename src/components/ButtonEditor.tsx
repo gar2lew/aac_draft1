@@ -8,19 +8,19 @@ import { Select } from "./ui/Select";
 import { Button } from "./ui/Button";
 import { useState, useEffect, useRef } from "react";
 import type { AACButtonData, CategoryId } from "@/types/aac";
+import { useViewportSize } from "@/hooks/useViewportSize";
 
 const emojiOptions = [
   "👤", "🫵", "🙋", "🙏", "❗", "✋", "🚶", "➡️", "👀", "👂", "🗣️", "🎁", "🫴", "🔨", "🆘", "🎮", "💼", "🍽️", "🥤", "😴",
   "🌅", "🛑", "▶️", "📂", "📁", "🔄", "⬇️", "🎯", "👍", "❤️", "👎", "🧠", "💭", "🤲", "✅", "🚫", "🍎", "🍌", "🍞", "🍚",
   "🍝", "🍕", "🍗", "🐟", "🥚", "🧀", "🥪", "🍪", "🍰", "🍦", "🥣", "🍇", "🥗", "🥕", "🥔", "🍜", "💧", "🥛", "🧃", "🍊",
-  "🍵", "☕", "🍫", "🏠", "🏫", "🏢", "🏥", "🌳", "🛒", "🚻", "🛁", "🛏️", "🍳", "🛋️", "🚗", "🚌", "🌤️", "⬆️", "⬇️", "📍",
-  "👩", "👨", "👫", "👧", "👦", "👨‍👩‍👧", "🧑‍🤝‍🧑", "👩‍🏫", "👨‍⚕️", "👩‍⚕️", "🗣️", "🤗", "🧍", "👶", "🧒", "🧑", "😊", "😢", "😠", "😨",
+  "🍵", "☕", "🍫", "🏠", "🏫", "🏢", "🏥", "🌳", "🛒", "🚻", "🛁", "🛏️", "🍳", "🛋️", "🚗", "🚌", "🌤️", "⬆️", "📍",
+  "👩", "👨", "👫", "👧", "👦", "👨‍👩‍👧", "🧑‍🤝‍🧑", "👩‍🏫", "👨‍⚕️", "👩‍⚕️", "🤗", "🧍", "👶", "🧒", "🧑", "😊", "😢", "😠", "😨",
   "😫", "🤢", "😋", "🥵", "🥶", "🤩", "😐", "😟", "😲", "🤪", "😌", "😤", "😳", "🥰", "🤕", "🐘", "🐜", "🔴", "🔵", "🟢",
-  "🟡", "⚫", "⚪", "➕", "➖", "🟰", "🔀", "⚡", "🐌", "🔊", "🤫", "✨", "💧", "🌵", "🪨", "🧸", "❓", "🗺️", "🕐", "🛠️",
-  "🔢", "🤷", "👋", "😔", "🤚", "✅", "❌", "⏸️", "✋", "⭐", "😕", "📚", "🖊️", "✏️", "📄", "✂️", "🧴", "💻", "🪑", "🎒",
-  "🍱", "🏃", "📝", "📖", "✍️", "🎨", "🔬", "➗", "🎵", "⚽", "📺", "📱", "💡", "🚪", "🪟", "🧸", "🐶", "🐕", "🐈", "👟",
-  "👕", "🪥", "🤝", "📧", "📞", "☕", "🍽️", "📋", "⏰", "🧑‍💼", "👔", "🏁", "🛠️", "💊", "📅", "🧠", "💪", "🦵", "🖐️", "🦶",
-  "🫃", "👄", "👁️", "👃", "🦷", "🌡️", "🩹", "🦽", "🚑", "😰", "⚠️", "🩸", "💉", "🔥", "🚨",
+  "🟡", "⚫", "⚪", "➕", "➖", "🟰", "🔀", "⚡", "🐌", "🔊", "🤫", "✨", "🌵", "🪨", "🧸", "❓", "🗺️", "🕐", "🛠️",
+  "🔢", "🤷", "👋", "😔", "🤚", "❌", "⏸️", "⭐", "😕", "📚", "🖊️", "✏️", "📄", "✂️", "🧴", "💻", "🪑", "🎒",
+  "🍱", "🏃", "📝", "📖", "✍️", "🎨", "🔬", "➗", "🎵", "⚽", "📺", "📱", "💡", "🚪", "🪟", "🐶", "🐕", "🐈", "👟",
+  "👕", "🪥", "🤝", "📧", "📞", "🏁", "💊", "📅", "💪", "🦵", "🖐️", "🦶", "👄", "👁️", "👃", "🦷", "🌡️", "🩹", "🦽", "🚑", "😰", "⚠️", "🩸", "💉", "🔥", "🚨",
 ];
 
 const colorOptions = [
@@ -44,6 +44,8 @@ const emptyButton = (): AACButtonData => ({
 
 export const ButtonEditor = () => {
   const { editor, dispatch } = useAAC();
+  const { isMobile } = useViewportSize();
+  
   const [button, setButton] = useState<AACButtonData>(emptyButton());
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -77,14 +79,17 @@ export const ButtonEditor = () => {
 
   const categoryOptions = categories.map((c) => ({ value: c.id, label: c.name }));
 
+  // Show fewer emojis on mobile
+  const visibleEmojis = isMobile ? emojiOptions.slice(0, 24) : emojiOptions.slice(0, 40);
+
   return (
     <Modal
       isOpen={editor.isOpen}
       onClose={() => dispatch({ type: "CLOSE_EDITOR" })}
       title={editor.mode === "create" ? "Create AAC Button" : "Edit AAC Button"}
-      size="md"
+      size={isMobile ? "sm" : "md"}
       footer={
-        <div className="flex justify-end gap-3">
+        <div className="flex justify-end gap-2 sm:gap-3">
           <Button variant="secondary" onClick={() => dispatch({ type: "CLOSE_EDITOR" })}>
             Cancel
           </Button>
@@ -94,8 +99,12 @@ export const ButtonEditor = () => {
         </div>
       }
     >
-      <div className="space-y-5">
-        <div className="grid gap-5 md:grid-cols-2">
+      <div className={cn("space-y-4", isMobile ? "space-y-4" : "space-y-5")}>
+        {/* Label and Spoken Phrase */}
+        <div className={cn(
+          "grid gap-4",
+          isMobile ? "grid-cols-1" : "md:grid-cols-2"
+        )}>
           <Input
             label="Button Label"
             value={button.label}
@@ -110,6 +119,7 @@ export const ButtonEditor = () => {
           />
         </div>
 
+        {/* Category */}
         <Select
           label="Category"
           value={button.category}
@@ -117,17 +127,27 @@ export const ButtonEditor = () => {
           options={categoryOptions}
         />
 
+        {/* Symbol selection */}
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-700">Symbol</label>
-          <div className="mb-3 flex flex-wrap gap-2">
-            {emojiOptions.slice(0, 32).map((emoji) => (
+          <label className={cn(
+            "mb-2 block font-medium text-slate-700",
+            isMobile ? "text-sm" : "text-sm"
+          )}>Symbol</label>
+          <div className={cn(
+            "mb-3 flex flex-wrap gap-1.5",
+            isMobile ? "gap-1" : "gap-2"
+          )}>
+            {visibleEmojis.map((emoji) => (
               <button
                 key={emoji}
                 type="button"
                 onClick={() => setButton({ ...button, symbolType: "emoji", symbolValue: emoji })}
                 className={cn(
-                  "flex h-10 w-10 items-center justify-center rounded-lg text-xl transition-all",
-                  button.symbolValue === emoji ? "bg-blue-600 text-white ring-2 ring-blue-300" : "bg-slate-100 hover:bg-slate-200"
+                  "flex items-center justify-center rounded-lg transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500",
+                  isMobile ? "h-9 w-9 text-lg" : "h-10 w-10 text-xl",
+                  button.symbolValue === emoji 
+                    ? "bg-blue-600 text-white ring-2 ring-blue-300" 
+                    : "bg-slate-100 hover:bg-slate-200"
                 )}
                 aria-label={`Select emoji ${emoji}`}
               >
@@ -135,27 +155,42 @@ export const ButtonEditor = () => {
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-3">
-            <Button variant="secondary" size="sm" onClick={() => fileInputRef.current?.click()}>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Button 
+              variant="secondary" 
+              size={isMobile ? "sm" : "sm"} 
+              onClick={() => fileInputRef.current?.click()}
+            >
               Upload Image
             </Button>
             <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
             {imagePreview && (
-              <img src={imagePreview} alt="Preview" className="h-12 w-12 rounded-lg object-contain bg-slate-100" />
+              <img src={imagePreview} alt="Preview" className={cn(
+                "rounded-lg object-contain bg-slate-100",
+                isMobile ? "h-10 w-10" : "h-12 w-12"
+              )} />
             )}
           </div>
         </div>
 
+        {/* Color selection */}
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-700">Button Colour</label>
-          <div className="flex flex-wrap gap-2">
+          <label className={cn(
+            "mb-2 block font-medium text-slate-700",
+            isMobile ? "text-sm" : "text-sm"
+          )}>Button Colour</label>
+          <div className={cn(
+            "flex flex-wrap",
+            isMobile ? "gap-1.5" : "gap-2"
+          )}>
             {colorOptions.map((color) => (
               <button
                 key={color}
                 type="button"
                 onClick={() => setButton({ ...button, color })}
                 className={cn(
-                  "h-10 w-10 rounded-full border-2 transition-all",
+                  "rounded-full border-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500",
+                  isMobile ? "h-8 w-8" : "h-10 w-10",
                   button.color === color ? "border-slate-900 scale-110" : "border-transparent"
                 )}
                 style={{ backgroundColor: color }}
@@ -165,18 +200,29 @@ export const ButtonEditor = () => {
           </div>
         </div>
 
-        <div className="rounded-xl bg-slate-50 p-4">
-          <p className="text-sm font-medium text-slate-500">Preview</p>
+        {/* Preview */}
+        <div className="rounded-xl bg-slate-50 p-3 sm:p-4">
+          <p className="mb-2 text-xs font-medium text-slate-500 sm:text-sm">Preview</p>
           <div
-            className="mt-2 inline-flex min-w-[8rem] flex-col items-center justify-center gap-2 rounded-2xl p-4 text-center font-semibold"
+            className={cn(
+              "inline-flex flex-col items-center justify-center gap-1 rounded-xl text-center font-semibold sm:gap-2 sm:rounded-2xl",
+              isMobile ? "min-w-[5rem] p-2" : "min-w-[8rem] p-4"
+            )}
             style={{ backgroundColor: button.color, color: isLight(button.color) ? "#1e293b" : "#ffffff" }}
           >
             {button.symbolType === "image" && imagePreview ? (
-              <img src={imagePreview} alt="" className="h-12 w-12 object-contain" />
+              <img src={imagePreview} alt="" className={cn(
+                "object-contain",
+                isMobile ? "h-8 w-8" : "h-12 w-12"
+              )} />
             ) : (
-              <span className="text-4xl">{button.symbolValue}</span>
+              <span className={cn(isMobile ? "text-2xl" : "text-4xl")}>
+                {button.symbolValue}
+              </span>
             )}
-            <span>{button.label || "Label"}</span>
+            <span className={cn(isMobile ? "text-sm" : "text-base")}>
+              {button.label || "Label"}
+            </span>
           </div>
         </div>
       </div>

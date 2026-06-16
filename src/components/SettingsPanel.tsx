@@ -5,9 +5,12 @@ import { Slider } from "./ui/Slider";
 import { Toggle } from "./ui/Toggle";
 import { Button } from "./ui/Button";
 import type { UserProfile } from "@/types/aac";
+import { useViewportSize } from "@/hooks/useViewportSize";
+import { cn } from "@/utils/cn";
 
 export const SettingsPanel = () => {
   const { view, activeProfile, voices, dispatch } = useAAC();
+  const { isMobile } = useViewportSize();
 
   const voiceOptions = useMemo(() => {
     if (!activeProfile) return [];
@@ -30,23 +33,33 @@ export const SettingsPanel = () => {
 
   if (!activeProfile) {
     return (
-      <div className="rounded-3xl bg-slate-50 p-8 text-center">
+      <div className="rounded-2xl bg-slate-50 p-6 text-center sm:rounded-3xl sm:p-8">
         <p className="text-slate-500">Select a profile to change settings.</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className={cn("space-y-4", isMobile ? "space-y-4" : "space-y-6")}>
       <div>
-        <h2 className="text-2xl font-bold text-slate-900">Settings</h2>
-        <p className="text-slate-500">Customise communication and display preferences</p>
+        <h2 className={cn(
+          "font-bold text-slate-900",
+          isMobile ? "text-xl" : "text-2xl"
+        )}>Settings</h2>
+        <p className="text-slate-500 text-sm sm:text-base">Customise communication and display preferences</p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h3 className="mb-4 text-lg font-semibold text-slate-900">Voice & Speech</h3>
-          <div className="space-y-5">
+      <div className={cn(
+        "grid gap-4",
+        isMobile ? "grid-cols-1" : "lg:grid-cols-2 lg:gap-6"
+      )}>
+        {/* Voice & Speech */}
+        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:rounded-2xl sm:p-5">
+          <h3 className={cn(
+            "mb-4 font-semibold text-slate-900",
+            isMobile ? "text-base" : "text-lg"
+          )}>Voice & Speech</h3>
+          <div className="space-y-4 sm:space-y-5">
             <Select
               label="Voice Language"
               value={activeProfile.voiceLocale}
@@ -98,19 +111,23 @@ export const SettingsPanel = () => {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h3 className="mb-4 text-lg font-semibold text-slate-900">Display & Accessibility</h3>
-          <div className="space-y-5">
+        {/* Display & Accessibility */}
+        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:rounded-2xl sm:p-5">
+          <h3 className={cn(
+            "mb-4 font-semibold text-slate-900",
+            isMobile ? "text-base" : "text-lg"
+          )}>Display & Accessibility</h3>
+          <div className="space-y-4 sm:space-y-5">
             <Select
               label="Grid Size"
               value={String(activeProfile.preferredGridSize)}
               onChange={(e) => updateProfile({ preferredGridSize: parseInt(e.target.value) as UserProfile["preferredGridSize"] })}
               options={[
-                { value: "2", label: "2 x 2" },
-                { value: "3", label: "3 x 3" },
-                { value: "4", label: "4 x 4" },
-                { value: "5", label: "5 x 5" },
-                { value: "6", label: "6 x 6" },
+                { value: "2", label: "2 × 2 (4 buttons)" },
+                { value: "3", label: "3 × 3 (9 buttons)" },
+                { value: "4", label: "4 × 4 (16 buttons)" },
+                { value: "5", label: "5 × 5 (25 buttons)" },
+                { value: "6", label: "6 × 6 (36 buttons)" },
               ]}
             />
             <Select
@@ -150,11 +167,19 @@ export const SettingsPanel = () => {
         </section>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h3 className="mb-4 text-lg font-semibold text-slate-900">Data</h3>
-        <div className="flex flex-wrap gap-3">
+      {/* Data Management */}
+      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:rounded-2xl sm:p-5">
+        <h3 className={cn(
+          "mb-4 font-semibold text-slate-900",
+          isMobile ? "text-base" : "text-lg"
+        )}>Data</h3>
+        <div className={cn(
+          "flex gap-2",
+          isMobile ? "flex-col" : "flex-row flex-wrap"
+        )}>
           <Button
             variant="secondary"
+            size={isMobile ? "md" : "md"}
             onClick={() => {
               if (confirm("Reset all analytics for this profile?")) {
                 dispatch({ type: "RESET_ANALYTICS", payload: activeProfile.id });
@@ -165,6 +190,7 @@ export const SettingsPanel = () => {
           </Button>
           <Button
             variant="danger"
+            size={isMobile ? "md" : "md"}
             onClick={() => {
               if (confirm("Reset all app data? This cannot be undone.")) {
                 localStorage.clear();

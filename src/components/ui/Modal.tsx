@@ -32,33 +32,62 @@ export const Modal = ({ isOpen, onClose, title, children, size = "md", footer }:
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
-      <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
+      {/* Backdrop */}
+      <div 
+        className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" 
+        onClick={onClose} 
+        aria-hidden="true" 
+      />
+      
+      {/* Modal content - slides up on mobile */}
       <div
         className={cn(
-          "relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-3xl bg-white shadow-2xl",
+          "relative z-10 flex max-h-[95vh] w-full flex-col overflow-hidden bg-white shadow-2xl",
+          // Mobile: full-width, rounded top corners, slides from bottom
+          "rounded-t-2xl sm:rounded-2xl md:rounded-3xl",
+          // Safe area padding for notched devices
+          "pb-safe",
+          // Size variants (only apply max-width on larger screens)
           {
-            "max-w-md": size === "sm",
-            "max-w-2xl": size === "md",
-            "max-w-4xl": size === "lg",
-            "max-w-6xl": size === "xl",
+            "sm:max-w-md": size === "sm",
+            "sm:max-w-2xl": size === "md",
+            "sm:max-w-4xl": size === "lg",
+            "sm:max-w-6xl": size === "xl",
           }
         )}
       >
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-          <h2 className="text-xl font-semibold text-slate-900" id="modal-title">
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 sm:px-6 sm:py-4">
+          <h2 className="text-lg font-semibold text-slate-900 sm:text-xl" id="modal-title">
             {title}
           </h2>
-          <Button variant="ghost" size="sm" onClick={onClose} aria-label="Close dialog">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            onClick={onClose} 
+            aria-label="Close dialog"
+            className="touch-target-aac"
+          >
             <X className="h-5 w-5" />
           </Button>
         </div>
-        <div className="flex-1 overflow-y-auto p-6">{children}</div>
-        {footer && <div className="border-t border-slate-100 px-6 py-4">{footer}</div>}
+        
+        {/* Content - scrollable */}
+        <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-6">
+          {children}
+        </div>
+        
+        {/* Footer */}
+        {footer && (
+          <div className="border-t border-slate-100 px-4 py-3 sm:px-6 sm:py-4">
+            {footer}
+          </div>
+        )}
       </div>
     </div>,
     document.body
